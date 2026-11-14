@@ -39,6 +39,7 @@ export default function Register() {
       setUser(user.user);
       navigate("/dashboard");
     }
+    console.log(user);
   }
 
   return (

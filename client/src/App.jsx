@@ -12,6 +12,7 @@ import WalletRecharge from "./pages/WalletRecharge.jsx";
 import Transactions from "./pages/Transactions.jsx";
 import { Toaster } from "react-hot-toast";
 import { UserProvider } from "./context/userContext.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
 function App() {
   const [activeTab, setActiveTab] = useState("Overview");
@@ -33,12 +34,14 @@ function App() {
             <Route
               path="/"
               element={
+                // <ProtectedRoute>
                 <AppLayout
                   setSidebarOpen={setSidebarOpen}
                   sidebarOpen={sidebarOpen}
                   activeTab={activeTab}
                   handleNavigation={handleNavigation}
                 />
+                // </ProtectedRoute>
               }
             >
               <Route index element={<Navigate replace to="dashboard" />} />
