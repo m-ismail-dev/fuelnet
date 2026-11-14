@@ -15,7 +15,7 @@ npm run dev # runs server and client concurrently
 
 ## Auth
 
-- Access token (15 minutes) and refresh token (7 days, or 30 days if `rememberMe`), both in `httpOnly` cookies.
+- Access token (15 minutes) and refresh token (transient cookie, or 30 days cookie if `rememberMe`), both in `httpOnly` cookies.
 - Expired or invalid tokens return `401` status.
 - Refresh tokens are rotated (can't be reused).
 
@@ -23,7 +23,7 @@ npm run dev # runs server and client concurrently
 
 ## API contract
 
--Base URL: `http://localhost:3000/api`
+- Base URL: `http://localhost:3000/api`
 - `?` marks an optional field
 
 ### Auth endpoints
@@ -35,7 +35,7 @@ npm run dev # runs server and client concurrently
 | POST | `/auth/logout` | none | `204` |
 | GET | `/auth/me` | none | `200 { user }` |
 
-- `user` = `{ id, name, phone }`
+`user` = `{ id, name, phone }`
 ### Stations
 | Method | Path | Response |
 |---|---|---|
