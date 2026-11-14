@@ -10,6 +10,8 @@ import BuyFuel from "./pages/BuyFuel.jsx";
 import Register from "./pages/Register.jsx";
 import WalletRecharge from "./pages/WalletRecharge.jsx";
 import Transactions from "./pages/Transactions.jsx";
+import { Toaster } from "react-hot-toast";
+import { UserProvider } from "./context/userContext.jsx";
 
 function App() {
   const [activeTab, setActiveTab] = useState("Overview");
@@ -22,32 +24,37 @@ function App() {
   };
 
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route
-          path="/"
-          element={
-            <AppLayout
-              setSidebarOpen={setSidebarOpen}
-              sidebarOpen={sidebarOpen}
-              activeTab={activeTab}
-              handleNavigation={handleNavigation}
-            />
-          }
-        >
-          <Route index element={<Navigate replace to="dashboard" />} />
-          <Route
-            path="dashboard"
-            element={<Dashboard handleNavigation={handleNavigation} />}
-          />
-          <Route path="buy-fuel" element={<BuyFuel />} />
-          <Route path="wallet-recharge" element={<WalletRecharge />} />
-          <Route path="transaction" element={<Transactions />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <>
+      <UserProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route
+              path="/"
+              element={
+                <AppLayout
+                  setSidebarOpen={setSidebarOpen}
+                  sidebarOpen={sidebarOpen}
+                  activeTab={activeTab}
+                  handleNavigation={handleNavigation}
+                />
+              }
+            >
+              <Route index element={<Navigate replace to="dashboard" />} />
+              <Route
+                path="dashboard"
+                element={<Dashboard handleNavigation={handleNavigation} />}
+              />
+              <Route path="buy-fuel" element={<BuyFuel />} />
+              <Route path="wallet-recharge" element={<WalletRecharge />} />
+              <Route path="transaction" element={<Transactions />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </UserProvider>
+      <Toaster />
+    </>
   );
 }
 

@@ -1,31 +1,31 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-// import { useNavigate } from "react-router-dom";
-// import { login } from "../api/api";
-// import toast from "react-hot-toast";
+import { login } from "../api/api";
+import { useUser } from "../context/userContext";
+import toast from "react-hot-toast";
 
 function Login() {
   const [phoneNumber, setPhoneNumber] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
 
-  // const { setUser } = useUser();
+  const { setUser } = useUser();
 
   const navigate = useNavigate();
 
   async function handleSubmit(e) {
     e.preventDefault();
 
-    //   const user = await login(email, password, rememberMe);
+    const user = await login(phoneNumber, password, rememberMe);
 
-    //   if (user.message === "Invalid credentials") {
-    //     toast.error(user.message);
-    //   }
+    if (user.message === "Invalid credentials") {
+      toast.error(user.message);
+    }
 
-    //   if (user.message === "Logged in successfully") {
-    //     setUser(user.user);
-    navigate("/dashboard");
-    //   }
+    if (user.message === "Logged in successfully") {
+      setUser(user.user);
+      navigate("/dashboard");
+    }
   }
 
   return (

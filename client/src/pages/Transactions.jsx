@@ -12,28 +12,16 @@ import SubHeader from "../components/SubHeader";
 
 function Transactions() {
   const [activeFilter, setActiveFilter] = useState("all");
-  const [searchTerm, setSearchTerm] = useState("");
 
   const filteredTransactions = transactions.filter((transaction) => {
     const matchesFilter =
       activeFilter === "all" || transaction.type === activeFilter;
 
-    const matchesSearch =
-      transaction.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      transaction.description
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase()) ||
-      transaction.id.toLowerCase().includes(searchTerm.toLowerCase());
-
-    return matchesFilter && matchesSearch;
+    return matchesFilter;
   });
 
   const totalRecharged = transactions
     .filter((item) => item.type === "recharge" && item.status === "Completed")
-    .reduce((total, item) => total + item.amount, 0);
-
-  const totalSpent = transactions
-    .filter((item) => item.type === "purchase" && item.status === "Completed")
     .reduce((total, item) => total + item.amount, 0);
 
   return (

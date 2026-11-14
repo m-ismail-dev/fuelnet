@@ -1,6 +1,8 @@
 import { ArrowDownLeft, ArrowUpRight, Fuel, Plus, Wallet } from "lucide-react";
+import { useNavigate } from "react-router";
 
 export default function DashboardHero({ handleNavigation }) {
+  const navigate = useNavigate();
   return (
     <>
       {/* Welcome */}
@@ -43,12 +45,21 @@ export default function DashboardHero({ handleNavigation }) {
             </div>
 
             <div className="flex flex-wrap gap-3">
-              <button className="flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-50">
+              <button
+                onClick={() => {
+                  handleNavigation("Wallet Recharge");
+                  navigate("/wallet-recharge");
+                }}
+                className="flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-50"
+              >
                 <Plus size={18} />
                 Add money
               </button>
               <button
-                onClick={() => handleNavigation("Buy Fuel")}
+                onClick={() => {
+                  handleNavigation("Buy Fuel");
+                  navigate("/buy-fuel");
+                }}
                 className="flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
               >
                 <Fuel size={18} />

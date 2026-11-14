@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-// import { register } from "../api/api";
-// import { useUser } from "../context/userContext";
-// import toast from "react-hot-toast";
+import { register } from "../api/api";
+import { useUser } from "../context/userContext";
+import toast from "react-hot-toast";
 
 export default function Register() {
   const [name, setName] = useState("");
@@ -10,35 +10,35 @@ export default function Register() {
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
 
-  // const { setUser } = useUser();
+  const { setUser } = useUser();
 
   const navigate = useNavigate();
 
   async function handleSubmit(e) {
     e.preventDefault();
 
-    //   let errors = [];
+    let errors = [];
 
-    //   if (firstName.length < 3)
-    //     errors.push("First name must be at least 3 and not exceed 15 characters");
+    if (name.length < 5)
+      errors.push("Name must be at least 5 and not exceed 20 characters");
 
-    //   if (lastName.length < 3)
-    //     errors.push("Last name must be at least 3 and not exceed 15 characters");
+    if (phoneNumber.length < 9)
+      errors.push("Please enter a valid phone number");
 
-    //   if (password !== passwordConfirm) errors.push("passwords do not match");
+    if (password !== passwordConfirm) errors.push("passwords do not match");
 
-    //   if (errors.length > 0) return toast.error(errors.join("\n"));
+    if (errors.length > 0) return toast.error(errors.join("\n"));
 
-    //   const user = await register(firstName, lastName, email, password);
+    const user = await register(name, phoneNumber, password);
 
-    //   if (user.message === "Already exists") {
-    //     toast.error(user.message);
-    //   }
+    if (user.message === "Already exists") {
+      toast.error(user.message);
+    }
 
-    //   if (user.message === "Registered successfully") {
-    //     setUser(user.user);
-    navigate("/dashboard");
-    //   }
+    if (user.message === "Registered successfully") {
+      setUser(user.user);
+      navigate("/dashboard");
+    }
   }
 
   return (
@@ -65,7 +65,7 @@ export default function Register() {
           />
         </div>
         <div className="mt-4">
-          <label className="block text-emerald-600">Last Name</label>
+          <label className="block text-emerald-600">Phone Number</label>
           <input
             type="tel"
             placeholder="0xxxxxxxxx"
