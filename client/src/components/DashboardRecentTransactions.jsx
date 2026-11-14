@@ -1,51 +1,13 @@
 import { useState } from "react";
-import TransactionCard from "./TransactionCard";
-
-const transactions = [
-  {
-    id: 1,
-    title: "Fuel purchase",
-    station: "Al-Jazeera Fuel Station",
-    date: "Today, 09:30 AM",
-    amount: -15000,
-    type: "purchase",
-    status: "Completed",
-  },
-  {
-    id: 2,
-    title: "Wallet deposit",
-    station: "Bank transfer",
-    date: "Yesterday, 04:15 PM",
-    amount: 50000,
-    type: "deposit",
-    status: "Completed",
-  },
-  {
-    id: 3,
-    title: "Fuel purchase",
-    station: "Khartoum Fuel Station",
-    date: "Nov 11, 11:20 AM",
-    amount: -12000,
-    type: "purchase",
-    status: "Completed",
-  },
-  {
-    id: 4,
-    title: "Wallet deposit",
-    station: "Bank transfer",
-    date: "Nov 10, 02:00 PM",
-    amount: 30000,
-    type: "deposit",
-    status: "Completed",
-  },
-];
+import TransactionRow from "./TransactionRow";
+import { transactions } from "../util/helper";
 
 export default function DashboardRecentTransaction({ handleNavigation }) {
   const [filter, setFilter] = useState("All");
 
   const filteredTransactions = transactions.filter((transaction) => {
     if (filter === "All") return true;
-    if (filter === "Deposits") return transaction.type === "deposit";
+    if (filter === "Recharges") return transaction.type === "recharge";
     if (filter === "Purchases") return transaction.type === "purchase";
     return true;
   });
@@ -72,7 +34,7 @@ export default function DashboardRecentTransaction({ handleNavigation }) {
 
       {/* Filters */}
       <div className="flex gap-2 overflow-x-auto border-b border-slate-100 px-5 py-4">
-        {["All", "Deposits", "Purchases"].map((item) => (
+        {["All", "Regarges", "Purchases"].map((item) => (
           <button
             key={item}
             onClick={() => setFilter(item)}
@@ -93,9 +55,11 @@ export default function DashboardRecentTransaction({ handleNavigation }) {
             No transactions found.
           </p>
         ) : (
-          filteredTransactions.map((transaction) => (
-            <TransactionCard transaction={transaction} key={transaction.id} />
-          ))
+          filteredTransactions
+            .slice(0, 3)
+            .map((transaction) => (
+              <TransactionRow transaction={transaction} key={transaction.id} />
+            ))
         )}
       </div>
     </section>

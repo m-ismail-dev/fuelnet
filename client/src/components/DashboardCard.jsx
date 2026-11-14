@@ -1,9 +1,15 @@
 import { ChevronRight } from "lucide-react";
+import { useNavigate } from "react-router";
 
-export default function Card({ item, handleNavigation }) {
+export default function DashboardCard({ item, handleNavigation }) {
+  const navigate = useNavigate();
+
   return (
     <div
-      onClick={() => handleNavigation(item.action)}
+      onClick={() => {
+        handleNavigation(item.action);
+        navigate(item.href);
+      }}
       className="group rounded-2xl border border-slate-100 bg-white p-5 text-left shadow-sm transition hover:-translate-y-1 hover:border-emerald-200 hover:shadow-md"
     >
       <div

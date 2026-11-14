@@ -1,17 +1,15 @@
 import {
   ChevronRight,
   CircleHelp,
+  CreditCard,
   Fuel,
   Home,
   LogOut,
-  MapPin,
   Receipt,
   Settings,
   X,
 } from "lucide-react";
 import { Link } from "react-router";
-
-// import { useNavigate } from "react-router-dom";
 
 export default function Navigation({
   sidebarOpen,
@@ -19,11 +17,10 @@ export default function Navigation({
   activeTab,
   handleNavigation,
 }) {
-  // const navigate = useNavigate();
   const navItems = [
     { name: "Overview", icon: Home, path: "dashboard" },
     { name: "Buy Fuel", icon: Fuel, path: "buy-fuel" },
-    { name: "Find Stations", icon: MapPin, path: "buy-fuel" },
+    { name: "Wallet Recharge", icon: CreditCard, path: "wallet-recharge" },
     { name: "Transactions", icon: Receipt, path: "transaction" },
   ];
 

@@ -1,5 +1,5 @@
 import { Fuel, MapPin, Plus, Receipt } from "lucide-react";
-import Card from "./Card";
+import DashboardCard from "./DashboardCard";
 
 const quickActions = [
   {
@@ -8,13 +8,15 @@ const quickActions = [
     icon: Fuel,
     color: "bg-emerald-50 text-emerald-600",
     action: "Buy Fuel",
+    href: "/buy-fuel",
   },
   {
     title: "Add money",
     description: "Top up your wallet",
     icon: Plus,
     color: "bg-blue-50 text-blue-600",
-    action: "Add Money",
+    action: "Wallet Recharge",
+    href: "/wallet-recharge",
   },
   {
     title: "Find stations",
@@ -22,6 +24,7 @@ const quickActions = [
     icon: MapPin,
     color: "bg-orange-50 text-orange-600",
     action: "Find Stations",
+    href: "#",
   },
   {
     title: "Transactions",
@@ -29,6 +32,7 @@ const quickActions = [
     icon: Receipt,
     color: "bg-purple-50 text-purple-600",
     action: "Transactions",
+    href: "/transaction",
   },
 ];
 
@@ -39,7 +43,7 @@ export default function DashboardQuickActions({ handleNavigation }) {
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {quickActions.map((item) => (
-          <Card
+          <DashboardCard
             item={item}
             key={item.title}
             handleNavigation={handleNavigation}

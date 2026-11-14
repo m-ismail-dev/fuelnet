@@ -8,6 +8,8 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router";
 import AppLayout from "./pages/AppLayout.jsx";
 import BuyFuel from "./pages/BuyFuel.jsx";
 import Register from "./pages/Register.jsx";
+import WalletRecharge from "./pages/WalletRecharge.jsx";
+import Transactions from "./pages/Transactions.jsx";
 
 function App() {
   const [activeTab, setActiveTab] = useState("Overview");
@@ -41,6 +43,8 @@ function App() {
             element={<Dashboard handleNavigation={handleNavigation} />}
           />
           <Route path="buy-fuel" element={<BuyFuel />} />
+          <Route path="wallet-recharge" element={<WalletRecharge />} />
+          <Route path="transaction" element={<Transactions />} />
         </Route>
       </Routes>
     </BrowserRouter>
