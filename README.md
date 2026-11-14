@@ -35,7 +35,7 @@ npm run dev # runs server and client concurrently
 | POST | `/auth/logout` | none | `204` |
 | GET | `/auth/me` | none | `200 { user }` |
 
-`user` = `{ id, name, phone }`
+`user` = `{ id, name, phone, role }`
 ### Stations
 | Method | Path | Response |
 |---|---|---|
@@ -55,10 +55,10 @@ npm run dev # runs server and client concurrently
 | POST | `/wallet/send` | `{ phone, amount }` | my wallet to another user's wallet |
 | POST | `/stations/:id/pay` | `{ amount }` | pay fuel from allocation at this station |
 
-All of these return `201` with response body:
+All of these return `201` with transaction in response body:
 ```json
 {
-  "opNumber": "xxx",
+  "id": 1,
   "type": "PAYMENT",
   "status": "SUCCEEDED",
   "amount": "8000.00",

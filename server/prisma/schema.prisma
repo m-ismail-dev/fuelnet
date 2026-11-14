@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ids are changed in migration to "GENERATED ALWAYS AS IDENTITY"
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum TransactionType {
+  TOPUP
+  ALLOCATE
+  RELEASE
+  PAYMENT
+  STATION_TRANSFER
+  USER_TRANSFER
+}
+
+enum TransactionStatus {
+  SUCCEEDED
+  FAILED
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  phone        String   @unique
+  passwordHash String
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now())
+
+  wallet       Wallet?
+  allocations  Allocation[]
+  transactions Transaction[] @relation("user")
+  received     Transaction[] @relation("reciver")
+}
+
+model Wallet {
+  userId  Int     @id
+  balance Decimal @default(0) @db.Decimal(18, 2)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Restrict)
+}
+
+model Station {
+  id   Int    @id @default(autoincrement())
+  name String
+
+  allocations      Allocation[]
+  transactionsFrom Transaction[] @relation("fromStation")
+  transationsTo    Transaction[] @relation("toStation")
+}
+
+// A user's mony reserved for a station.
+model Allocation {
+  userId    Int
+  user      User    @relation(fields: [userId], references: [id])
+  stationId Int
+  station   Station @relation(fields: [stationId], references: [id])
+  balance   Decimal @default(0) @db.Decimal(18, 2)
+
+  @@id([userId, stationId])
+  @@index([stationId])
+}
+
+model Transaction {
+  id                 Int               @id @default(autoincrement())
+  type               TransactionType
+  status             TransactionStatus
+  amount             Decimal           @db.Decimal(18, 2)
+  userId             Int
+  reciverId          Int?
+  fromStationId      Int?
+  toStationId        Int?
+  walletBalanceAfter Decimal?          @db.Decimal(18, 2)
+  idempotencyKey     String?
+  createdAt          DateTime          @default(now())
+
+  user        User     @relation("user", fields: [userId], references: [id])
+  reciver     User?    @relation("reciver", fields: [reciverId], references: [id])
+  fromStation Station? @relation("fromStation", fields: [fromStationId], references: [id])
+  toStation   Station? @relation("toStation", fields: [toStationId], references: [id])
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, createdAt(sort: Desc), id])
+  @@index([reciverId])
+}

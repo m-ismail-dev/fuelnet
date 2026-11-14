@@ -1,9 +1,11 @@
 {
   "name": "fuelnet",
   "private": true,
+  "version": "1.0.0",
   "scripts": {
     "install:all": "npm install && npm install --prefix server && npm install --prefix client",
     "db:generate": "npm run db:generate --prefix server",
+    "db:seed": "npm run db:seed --prefix server",
     "dev:server": "npm run dev --prefix server",
     "dev:front": "npm run dev --prefix frontend",
     "dev": "concurrently -n server,client --kill-others \"npm run dev --prefix server\" \"npm run dev --prefix client\""
