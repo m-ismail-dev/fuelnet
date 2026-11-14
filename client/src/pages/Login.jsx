@@ -1,32 +1,101 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+// import { useNavigate } from "react-router-dom";
+// import { login } from "../api/api";
+// import toast from "react-hot-toast";
+
 function Login() {
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
+
+  // const { setUser } = useUser();
+
+  const navigate = useNavigate();
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+
+    //   const user = await login(email, password, rememberMe);
+
+    //   if (user.message === "Invalid credentials") {
+    //     toast.error(user.message);
+    //   }
+
+    //   if (user.message === "Logged in successfully") {
+    //     setUser(user.user);
+    navigate("/dashboard");
+    //   }
+  }
+
   return (
-    <div className="flex justify-center items-center h-screen">
-      <div className="h-96 py-10 px-24 border bg-emerald-400">
-        <form className="">
-          <div className="flex justify-center items-start mb-10">
-            <h1 className="font-semibold">Login</h1>
-          </div>
-          <div className="mb-2">
-            <label htmlFor="number">Phone Number</label>
+    <main className="bg-emerald-50 flex justify-center items-center h-dvh mx-auto">
+      <form
+        className="bg-white rounded-lg shadow-xl text-sm text-gray-500 border border-gray-200 p-8 py-12 w-80 sm:w-88"
+        onSubmit={handleSubmit}
+      >
+        <p className="text-2xl font-medium text-center">
+          <span className="text-emerald-500">User</span> Login
+        </p>
+
+        <div className="mt-4">
+          <label className="block text-emerald-600">Phone Number</label>
+          <input
+            type="tel"
+            placeholder="0xxxxxxxxx"
+            required
+            className="border border-gray-200 rounded w-full p-2 mt-1 outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+            value={phoneNumber}
+            onChange={(e) => setPhoneNumber(e.target.value)}
+          />
+        </div>
+
+        <div className="mt-4">
+          <label className="block text-emerald-600">Password</label>
+          <input
+            type="password"
+            placeholder="******"
+            required
+            minLength="8"
+            className="border border-gray-200 rounded w-full p-2 mt-1 outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </div>
+
+        <div className="flex items-center justify-between mt-4">
+          <label className="flex items-center gap-2 cursor-pointer select-none">
             <input
-              type="text"
-              id="number"
-              placeholder="Phone Number"
-              className="block"
+              type="checkbox"
+              className="w-4 h-4 accent-emerald-500 cursor-pointer rounded"
+              onClick={() => setRememberMe(!rememberMe)}
             />
-          </div>
-          <div>
-            <label htmlFor="password">Password</label>
-            <input
-              type="text"
-              id="password"
-              placeholder="password"
-              className="block"
-            />
-          </div>
-        </form>
-      </div>
-    </div>
+            <span className="text-gray-600">Remember me</span>
+          </label>
+
+          <Link
+            to="#"
+            className="text-emerald-600 hover:text-emerald-700 transition-colors"
+          >
+            Forgot password?
+          </Link>
+        </div>
+
+        <p className="mt-4">
+          Create an account?
+          <Link to="/register" className="text-emerald-500">
+            Click here
+          </Link>
+        </p>
+
+        <button
+          type="submit"
+          className="bg-emerald-500 hover:bg-emerald-600 transition-all text-white w-full py-2 rounded-md mt-4 cursor-pointer"
+        >
+          Login
+        </button>
+      </form>
+    </main>
   );
 }
 

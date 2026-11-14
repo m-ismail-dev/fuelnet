@@ -88,14 +88,14 @@ export default function DashboardRecentTransaction({ handleNavigation }) {
       </div>
       {/* Transaction list */}
       <div className="divide-y divide-slate-100">
-        {filteredTransactions.map((transaction) => (
-          <TransactionCard transaction={transaction} key={transaction.id} />
-        ))}
-
-        {filteredTransactions.length === 0 && (
-          <p className="p-8 text-center text-sm text-slate-400">
+        {filteredTransactions.length === 0 ? (
+          <p className="p-8 text-center font-semibold text-sm text-slate-600">
             No transactions found.
           </p>
+        ) : (
+          filteredTransactions.map((transaction) => (
+            <TransactionCard transaction={transaction} key={transaction.id} />
+          ))
         )}
       </div>
     </section>

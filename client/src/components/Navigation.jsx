@@ -7,9 +7,11 @@ import {
   MapPin,
   Receipt,
   Settings,
-  // SidebarOpen,
   X,
 } from "lucide-react";
+import { Link } from "react-router";
+
+// import { useNavigate } from "react-router-dom";
 
 export default function Navigation({
   sidebarOpen,
@@ -17,11 +19,12 @@ export default function Navigation({
   activeTab,
   handleNavigation,
 }) {
+  // const navigate = useNavigate();
   const navItems = [
-    { name: "Overview", icon: Home },
-    { name: "Buy Fuel", icon: Fuel },
-    { name: "Find Stations", icon: MapPin },
-    { name: "Transactions", icon: Receipt },
+    { name: "Overview", icon: Home, path: "dashboard" },
+    { name: "Buy Fuel", icon: Fuel, path: "buy-fuel" },
+    { name: "Find Stations", icon: MapPin, path: "buy-fuel" },
+    { name: "Transactions", icon: Receipt, path: "transaction" },
   ];
 
   return (
@@ -68,29 +71,33 @@ export default function Navigation({
             const active = activeTab === item.name;
 
             return (
-              <button
+              <Link
+                to={item.path}
                 key={item.name}
-                onClick={() => handleNavigation(item.name)}
+                onClick={() => {
+                  handleNavigation(item.name);
+                  // navigate(item.path);
+                }}
                 className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition ${
                   active
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+                    ? "bg-emerald-50 text-emerald-800 font-semibold"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
                 <Icon size={19} />
                 {item.name}
                 {active && <ChevronRight size={16} className="ml-auto" />}
-              </button>
+              </Link>
             );
           })}
         </nav>
 
         <div className="space-y-2 border-t border-slate-100 pt-5">
-          <button className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-500 hover:bg-slate-50">
+          <button className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-600 hover:bg-slate-50">
             <Settings size={19} />
             Settings
           </button>
-          <button className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-500 hover:bg-slate-50">
+          <button className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-600 hover:bg-slate-50">
             <CircleHelp size={19} />
             Help & Support
           </button>

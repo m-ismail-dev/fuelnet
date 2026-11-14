@@ -2,9 +2,12 @@
 // import Login from "./pages/Login";
 
 import { useState } from "react";
-import Header from "./components/Header";
-import Navigation from "./components/Navigation";
-import Dashboard from "./components/Dashboard";
+import Dashboard from "./pages/Dashboard";
+import Login from "./pages/Login.jsx";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router";
+import AppLayout from "./pages/AppLayout.jsx";
+import BuyFuel from "./pages/BuyFuel.jsx";
+import Register from "./pages/Register.jsx";
 
 function App() {
   const [activeTab, setActiveTab] = useState("Overview");
@@ -14,23 +17,33 @@ function App() {
   const handleNavigation = (name) => {
     setActiveTab(name);
     setSidebarOpen(false);
-    console.log(sidebarOpen);
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F7F6] text-slate-800">
-      <Navigation
-        activeTab={activeTab}
-        setSidebarOpen={setSidebarOpen}
-        handleNavigation={handleNavigation}
-        sidebarOpen={sidebarOpen}
-      />
-
-      <main className="min-h-screen lg:ml-64">
-        <Header setSidebarOpen={setSidebarOpen} activeTab={activeTab} />
-        <Dashboard handleNavigation={handleNavigation} />
-      </main>
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route
+          path="/"
+          element={
+            <AppLayout
+              setSidebarOpen={setSidebarOpen}
+              sidebarOpen={sidebarOpen}
+              activeTab={activeTab}
+              handleNavigation={handleNavigation}
+            />
+          }
+        >
+          <Route index element={<Navigate replace to="dashboard" />} />
+          <Route
+            path="dashboard"
+            element={<Dashboard handleNavigation={handleNavigation} />}
+          />
+          <Route path="buy-fuel" element={<BuyFuel />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }
 

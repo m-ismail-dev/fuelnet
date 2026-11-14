@@ -11,8 +11,8 @@ export default function Card({ item, handleNavigation }) {
       >
         <item.icon size={22} />
       </div>
-      <h4 className="text-sm font-bold text-slate-800">{item.title}</h4>
-      <p className="mt-1 text-xs leading-5 text-slate-400">
+      <h4 className="font-bold text-slate-800">{item.title}</h4>
+      <p className="mt-1 text-xs font-semibold leading-5 text-slate-500">
         {item.description}
       </p>
       <ChevronRight
