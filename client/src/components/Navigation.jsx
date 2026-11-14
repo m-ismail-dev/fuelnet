@@ -45,7 +45,7 @@ export default function Navigation({
             </div>
             <div>
               <h1 className="text-xl font-bold text-slate-900">FuelPay</h1>
-              <p className="text-xs text-slate-500">Sudan</p>
+              <p className="text-xs font-semibold text-slate-500">Sudan</p>
             </div>
           </div>
 

@@ -14,7 +14,7 @@ export default function Header({ setSidebarOpen, activeTab }) {
 
         <div>
           <h2 className="text-lg font-bold text-slate-900">{activeTab}</h2>
-          <p className="hidden text-xs text-slate-400 sm:block">
+          <p className="hidden text-xs font-semibold text-slate-600 sm:block">
             Welcome back, Ahmed
           </p>
         </div>
@@ -34,7 +34,7 @@ export default function Header({ setSidebarOpen, activeTab }) {
             <p className="text-sm font-semibold text-slate-800">
               Ahmed Mohamed
             </p>
-            <p className="text-xs text-slate-400">Personal account</p>
+            {/* <p className="text-xs text-slate-500">Personal account</p> */}
           </div>
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 font-bold text-emerald-700">
             AM
