@@ -10,7 +10,7 @@ function RechargeWallet({ onRecharge }) {
       {/* Form card */}
       <section className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
         <SubHeader icon={<Wallet size={25} />} head={"Recharge your wallet"}>
-          Add money to your FuelPay wallet securely.
+          Add money to your FuelNet wallet securely.
         </SubHeader>
 
         {/* Form body */}

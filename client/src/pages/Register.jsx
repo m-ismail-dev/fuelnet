@@ -1,45 +1,31 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
+import toast from "react-hot-toast";
 import { register } from "../api/api";
 import { useUser } from "../context/userContext";
-import toast from "react-hot-toast";
 
 export default function Register() {
   const [name, setName] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
-
   const { setUser } = useUser();
-
   const navigate = useNavigate();
 
   async function handleSubmit(e) {
     e.preventDefault();
 
-    let errors = [];
-
-    if (name.length < 5)
-      errors.push("Name must be at least 5 and not exceed 20 characters");
-
-    if (phoneNumber.length < 9)
-      errors.push("Please enter a valid phone number");
-
-    if (password !== passwordConfirm) errors.push("passwords do not match");
-
-    if (errors.length > 0) return toast.error(errors.join("\n"));
-
-    const user = await register(name, phoneNumber, password);
-
-    if (user.message === "Already exists") {
-      toast.error(user.message);
+    if (password !== passwordConfirm) {
+      return toast.error("Passwords do not match");
     }
 
-    if (user.message === "Registered successfully") {
-      setUser(user.user);
+    try {
+      const data = await register(name.trim(), phone.trim(), password);
+      setUser(data.user);
       navigate("/dashboard");
+    } catch (error) {
+      toast.error(error.message);
     }
-    console.log(user);
   }
 
   return (
@@ -53,13 +39,13 @@ export default function Register() {
         </p>
 
         <div className="mt-4">
-          <label className="block text-emerald-600">First Name</label>
+          <label className="block text-emerald-600">Name</label>
           <input
             type="text"
             placeholder="Enter your name"
             required
-            minLength={5}
-            maxLength="20"
+            minLength={2}
+            maxLength="80"
             className="border border-gray-200 rounded w-full p-2 mt-1 outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -71,11 +57,12 @@ export default function Register() {
             type="tel"
             placeholder="0xxxxxxxxx"
             required
-            minLength="9"
+            minLength="8"
             maxLength="15"
+            pattern="^\\+?[0-9]{8,15}$"
             className="border border-gray-200 rounded w-full p-2 mt-1 outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
-            value={phoneNumber}
-            onChange={(e) => setPhoneNumber(e.target.value)}
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
           />
         </div>
 
@@ -86,6 +73,7 @@ export default function Register() {
             placeholder="******"
             required
             minLength="8"
+            maxLength="72"
             className="border border-gray-200 rounded w-full p-2 mt-1 outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -99,6 +87,7 @@ export default function Register() {
             placeholder="******"
             required
             minLength="8"
+            maxLength="72"
             className="border border-gray-200 rounded w-full p-2 mt-1 outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
             value={passwordConfirm}
             onChange={(e) => setPasswordConfirm(e.target.value)}

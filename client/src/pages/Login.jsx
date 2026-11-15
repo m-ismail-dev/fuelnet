@@ -1,30 +1,25 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
+import toast from "react-hot-toast";
 import { login } from "../api/api";
 import { useUser } from "../context/userContext";
-import toast from "react-hot-toast";
 
 function Login() {
-  const [phoneNumber, setPhoneNumber] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
-
   const { setUser } = useUser();
-
   const navigate = useNavigate();
 
   async function handleSubmit(e) {
     e.preventDefault();
 
-    const user = await login(phoneNumber, password, rememberMe);
-
-    if (user.message === "Invalid credentials") {
-      toast.error(user.message);
-    }
-
-    if (user.message === "Logged in successfully") {
-      setUser(user.user);
+    try {
+      const data = await login(phone.trim(), password, rememberMe);
+      setUser(data.user);
       navigate("/dashboard");
+    } catch (error) {
+      toast.error(error.message);
     }
   }
 
@@ -44,9 +39,12 @@ function Login() {
             type="tel"
             placeholder="0xxxxxxxxx"
             required
+            minLength="8"
+            maxLength="15"
+            pattern="^\\+?[0-9]{8,15}$"
             className="border border-gray-200 rounded w-full p-2 mt-1 outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
-            value={phoneNumber}
-            onChange={(e) => setPhoneNumber(e.target.value)}
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
           />
         </div>
 
@@ -56,7 +54,8 @@ function Login() {
             type="password"
             placeholder="******"
             required
-            minLength="8"
+            minLength="1"
+            maxLength="72"
             className="border border-gray-200 rounded w-full p-2 mt-1 outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -68,17 +67,11 @@ function Login() {
             <input
               type="checkbox"
               className="w-4 h-4 accent-emerald-500 cursor-pointer rounded"
-              onClick={() => setRememberMe(!rememberMe)}
+              checked={rememberMe}
+              onChange={() => setRememberMe((value) => !value)}
             />
             <span className="text-gray-600">Remember me</span>
           </label>
-
-          <Link
-            to="#"
-            className="text-emerald-600 hover:text-emerald-700 transition-colors"
-          >
-            Forgot password?
-          </Link>
         </div>
 
         <p className="mt-4">

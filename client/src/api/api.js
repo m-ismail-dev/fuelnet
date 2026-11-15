@@ -1,57 +1,106 @@
-const BASE_URL = "http://localhost:3000/api";
+const DEFAULT_BASE = typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
+const ENV = typeof import.meta !== "undefined" ? import.meta.env ?? {} : {};
+const BASE_URL = (ENV.VITE_API_URL || DEFAULT_BASE).replace(/\/$/, "") + "/api";
 
-export async function register(name, phoneNumber, password) {
-  const response = await fetch(`${BASE_URL}/auth/register`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify({
-      name,
-      phoneNumber,
-      password,
-    }),
-  });
+const ERROR_MESSAGE_MAP = {
+  VALIDATION_ERROR: "Please check your details and try again.",
+  UNAUTHENTICATED: "Please log in to continue.",
+  NOT_FOUND: "The requested item could not be found.",
+  CONFLICT: "This phone number is already registered.",
+  INSUFFICIENT_FUNDS: "Your wallet balance is not enough for this action.",
+  RATE_LIMITED: "Too many requests. Please wait a moment and try again.",
+  UNSUPPORTED_MEDIA_TYPE: "The request format is invalid.",
+  INTERNAL: "Something went wrong. Please try again later.",
+  NETWORK_ERROR: "Unable to reach the server. Please try again later.",
+};
 
-  const user = response.json();
+export function toAppError(error = {}) {
+  const code = String(error.code || "").toUpperCase();
+  const fallbackMessage = ERROR_MESSAGE_MAP[code] || error.message || "Something went wrong";
+  const message = ERROR_MESSAGE_MAP[code] || fallbackMessage;
 
-  return user;
+  const appError = new Error(message);
+  appError.code = code || "UNKNOWN_ERROR";
+  appError.status = Number(error.status) || 500;
+  return appError;
 }
 
-export async function login(phoneNumber, password, remeberMe) {
-  const response = await fetch(`${BASE_URL}/auth/login`, {
+async function request(path, options = {}) {
+  try {
+    const response = await fetch(`${BASE_URL}${path}`, {
+      credentials: "include",
+      headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+      ...options,
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      const error = data?.error ?? {};
+      throw toAppError({ ...error, status: response.status });
+    }
+
+    return data;
+  } catch (error) {
+    if (error instanceof Error && error.name === "Error" && !error.code) {
+      throw toAppError({ code: "NETWORK_ERROR", message: error.message });
+    }
+
+    throw error;
+  }
+}
+
+export async function register(name, phone, password) {
+  const normalizedName = String(name ?? "").trim();
+  const normalizedPhone = String(phone ?? "").trim();
+
+  return request("/auth/register", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify({
-      phoneNumber,
-      password,
-      remeberMe,
-    }),
+    body: JSON.stringify({ name: normalizedName, phone: normalizedPhone, password }),
   });
+}
 
-  const user = response.json();
+export async function login(phone, password, rememberMe = false) {
+  const normalizedPhone = String(phone ?? "").trim();
 
-  return user;
+  return request("/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ phone: normalizedPhone, password, rememberMe }),
+  });
 }
 
 export async function getMe() {
-  const response = await fetch(`${BASE_URL}/auth/me`, {
-    method: "GET",
-    credentials: "include",
+  return request("/auth/me", { method: "GET" });
+}
+
+export async function getStations() {
+  return request("/stations", { method: "GET" });
+}
+
+export async function getWallet() {
+  return request("/wallet", { method: "GET" });
+}
+
+export async function topupWallet(amount) {
+  return request("/wallet/topup", {
+    method: "POST",
+    headers: { "Idempotency-Key": crypto.randomUUID() },
+    body: JSON.stringify({ amount }),
   });
+}
 
-  const user = response.json();
+export async function payAtStation(stationId, amount) {
+  return request(`/stations/${stationId}/pay`, {
+    method: "POST",
+    headers: { "Idempotency-Key": crypto.randomUUID() },
+    body: JSON.stringify({ amount }),
+  });
+}
 
-  return user;
+export async function getTransactions() {
+  return request("/transactions", { method: "GET" });
 }
 
 export async function logout() {
-  const response = await fetch(`${BASE_URL}/auth/logout`, {
-    method: "POST",
-    // credentials: "include",
-  });
-
-  const user = response.json();
-
-  return user;
+  return request("/auth/logout", { method: "POST" });
 }

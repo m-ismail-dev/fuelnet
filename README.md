@@ -7,9 +7,13 @@ Fuel prepayment network.
 ```bash
 npm run install:all # installs packages for server and client
 npm run db:generate # generates prisma client folder
-npm run dev # runs server and client concurrently
-# or "npm run dev:server" then "npm run dev:client"
+
+# let server serve client dist in same origin
+npm run client:build # builds client dist
+npm run server:start # serves both api and client dist on http://localhost:3000
+
 ```
+Or run client and server dev concurrently with `npm run dev` on http://localhost:5173
 
 ---
 
@@ -77,7 +81,7 @@ On failure the response is an error as below, and the attempt appears in history
 | Method | Path | Response |
 |---|---|---|
 | GET | `/transactions` | `{ items: [receipt] }` |
-| GET | `/transactions/:opNumber` | single receipt (only the owner or recipient can read it) |
+| GET | `/transactions/:id` | single receipt (only the owner or recipient can read it) |
 
 ### Errors (all endpoints)
 ```json
@@ -98,7 +102,7 @@ Codes: `VALIDATION_ERROR` 400, `UNAUTHENTICATED` 401, `NOT_FOUND` 404, `CONFLICT
 | `/stations/:id` | Station page: allocate, release, move, pay | wallet + pay endpoints |
 | `/send` | Send money to another user by phone | `POST /wallet/send` |
 | `/history` | Transaction list with status badges, load more via `nextCursor` | `GET /transactions` |
-| `/receipts/:opNumber` | Confirmation screen: success check, operation number, amount, time | `GET /transactions/:opNumber` |
+| `/receipts/:id` | Confirmation screen: success check, operation number, amount, time | `GET /transactions/:id` |
 
 ---
 

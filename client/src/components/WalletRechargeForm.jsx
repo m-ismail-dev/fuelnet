@@ -6,33 +6,30 @@ import {
   Smartphone,
 } from "lucide-react";
 import { useState } from "react";
+import toast from "react-hot-toast";
+import { topupWallet } from "../api/api";
 
 export default function WalletRechargeForm({ onRecharge }) {
   const [amount, setAmount] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("Bank Transfer");
   const [submitted, setSubmitted] = useState(false);
 
   const rechargeAmount = Number(amount) || 0;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const recharge = {
-      amount: rechargeAmount,
-      currency: "SDG",
-      paymentMethod,
-    };
-
-    if (onRecharge) {
-      onRecharge(recharge);
+    try {
+      const response = await topupWallet(String(amount).trim());
+      if (onRecharge) onRecharge({ amount: rechargeAmount, currency: "SDG" });
+      setSubmitted(true);
+      toast.success(`Recharge successful: ${response?.type || "TOPUP"}`);
+    } catch (error) {
+      toast.error(error.message);
     }
-
-    setSubmitted(true);
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 p-5 sm:p-8">
-      {/* Recharge amount */}
       <div>
         <label className="mb-2 block text-sm font-semibold text-slate-700">
           Recharge amount
@@ -52,9 +49,9 @@ export default function WalletRechargeForm({ onRecharge }) {
               setAmount(e.target.value);
               setSubmitted(false);
             }}
-            min="1000"
+            min="0.01"
             max="10000000"
-            step="1000"
+            step="0.01"
             required
             className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-16 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10"
           />
@@ -65,10 +62,9 @@ export default function WalletRechargeForm({ onRecharge }) {
         </div>
 
         <p className="mt-2 text-xs text-slate-400">
-          Minimum recharge amount: 1,000 SDG.
+          Minimum recharge amount: 1 SDG.
         </p>
 
-        {/* Quick amount selection */}
         <div className="mt-4 grid grid-cols-3 gap-3">
           {[10000, 25000, 50000].map((value) => (
             <button
@@ -90,90 +86,12 @@ export default function WalletRechargeForm({ onRecharge }) {
         </div>
       </div>
 
-      {/* Payment method */}
-      <div>
-        <label className="mb-3 block text-sm font-semibold text-slate-700">
-          Payment method
-        </label>
-
-        <div className="space-y-3">
-          {[
-            {
-              name: "Bank Transfer",
-              description: "Transfer money from your bank account.",
-              icon: CreditCard,
-            },
-            {
-              name: "Mobile Banking",
-              description: "Pay using your mobile banking application.",
-              icon: Smartphone,
-            },
-            {
-              name: "Cash Deposit",
-              description: "Deposit cash through an authorized agent.",
-              icon: Banknote,
-            },
-          ].map((method) => {
-            const Icon = method.icon;
-            const selected = paymentMethod === method.name;
-
-            return (
-              <button
-                key={method.name}
-                type="button"
-                onClick={() => {
-                  setPaymentMethod(method.name);
-                  setSubmitted(false);
-                }}
-                className={`flex w-full items-center gap-3 rounded-xl border p-4 text-left transition ${
-                  selected
-                    ? "border-emerald-500 bg-emerald-50/60 ring-1 ring-emerald-500"
-                    : "border-slate-200 hover:border-emerald-300"
-                }`}
-              >
-                <div
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
-                    selected
-                      ? "bg-emerald-100 text-emerald-700"
-                      : "bg-slate-100 text-slate-500"
-                  }`}
-                >
-                  <Icon size={21} />
-                </div>
-
-                <div className="flex-1">
-                  <p className="text-sm font-semibold text-slate-800">
-                    {method.name}
-                  </p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    {method.description}
-                  </p>
-                </div>
-
-                {selected && (
-                  <CheckCircle2
-                    size={19}
-                    className="shrink-0 text-emerald-600"
-                  />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Recharge summary */}
       <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-4">
         <div className="flex items-center justify-between text-sm">
           <span className="text-slate-500">Recharge amount</span>
           <span className="font-semibold text-slate-800">
             {rechargeAmount.toLocaleString("en-US")} SDG
           </span>
-        </div>
-
-        <div className="mt-3 flex items-center justify-between text-sm">
-          <span className="text-slate-500">Payment method</span>
-          <span className="font-semibold text-slate-800">{paymentMethod}</span>
         </div>
 
         <div className="mt-3 border-t border-emerald-100 pt-3">
@@ -186,10 +104,9 @@ export default function WalletRechargeForm({ onRecharge }) {
         </div>
       </div>
 
-      {/* Submit */}
       <button
         type="submit"
-        disabled={rechargeAmount < 1000}
+        disabled={rechargeAmount < 1}
         className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
       >
         Continue to recharge

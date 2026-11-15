@@ -1,9 +1,32 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getTransactions } from "../api/api";
 import TransactionRow from "./TransactionRow";
-import { transactions } from "../util/helper";
+
+const normalizeTransaction = (tx) => {
+  const amount = Number(tx.amount || 0);
+  const date = new Date(tx.createdAt);
+
+  return {
+    id: tx.id,
+    title: tx.type === "PAYMENT" ? "Fuel purchase" : tx.type === "TOPUP" ? "Wallet recharge" : "Transaction",
+    description: tx.fromStation?.name || tx.toStation?.name || "FuelNet transaction",
+    type: tx.type === "TOPUP" ? "recharge" : "purchase",
+    amount: Math.abs(amount),
+    date: date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+    time: date.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }),
+    status: tx.status === "SUCCEEDED" ? "Completed" : tx.status === "FAILED" ? "Failed" : "Pending",
+  };
+};
 
 export default function DashboardRecentTransaction({ handleNavigation }) {
   const [filter, setFilter] = useState("All");
+  const [transactions, setTransactions] = useState([]);
+
+  useEffect(() => {
+    getTransactions()
+      .then((data) => setTransactions((data?.items || []).map(normalizeTransaction)))
+      .catch(() => setTransactions([]));
+  }, []);
 
   const filteredTransactions = transactions.filter((transaction) => {
     if (filter === "All") return true;
@@ -32,9 +55,8 @@ export default function DashboardRecentTransaction({ handleNavigation }) {
         </button>
       </div>
 
-      {/* Filters */}
       <div className="flex gap-2 overflow-x-auto border-b border-slate-100 px-5 py-4">
-        {["All", "Regarges", "Purchases"].map((item) => (
+        {["All", "Recharges", "Purchases"].map((item) => (
           <button
             key={item}
             onClick={() => setFilter(item)}
@@ -48,18 +70,16 @@ export default function DashboardRecentTransaction({ handleNavigation }) {
           </button>
         ))}
       </div>
-      {/* Transaction list */}
+
       <div className="divide-y divide-slate-100">
         {filteredTransactions.length === 0 ? (
-          <p className="p-8 text-center font-semibold text-sm text-slate-600">
+          <p className="p-8 text-center text-sm font-semibold text-slate-600">
             No transactions found.
           </p>
         ) : (
-          filteredTransactions
-            .slice(0, 3)
-            .map((transaction) => (
-              <TransactionRow transaction={transaction} key={transaction.id} />
-            ))
+          filteredTransactions.slice(0, 3).map((transaction) => (
+            <TransactionRow transaction={transaction} key={transaction.id} />
+          ))
         )}
       </div>
     </section>

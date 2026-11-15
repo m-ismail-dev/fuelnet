@@ -9,7 +9,10 @@ import {
   Settings,
   X,
 } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import toast from "react-hot-toast";
+import { logout } from "../api/api";
+import { useUser } from "../context/userContext";
 
 export default function Navigation({
   sidebarOpen,
@@ -17,6 +20,9 @@ export default function Navigation({
   activeTab,
   handleNavigation,
 }) {
+  const navigate = useNavigate();
+  const { setUser } = useUser();
+
   const navItems = [
     { name: "Overview", icon: Home, path: "dashboard" },
     { name: "Buy Fuel", icon: Fuel, path: "buy-fuel" },
@@ -24,9 +30,18 @@ export default function Navigation({
     { name: "Transactions", icon: Receipt, path: "transaction" },
   ];
 
+  async function handleLogout() {
+    try {
+      await logout();
+      setUser(null);
+      navigate("/login");
+    } catch (error) {
+      toast.error(error.message);
+    }
+  }
+
   return (
     <>
-      {/* Mobile overlay */}
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-40 bg-black/40 lg:hidden"
@@ -44,7 +59,7 @@ export default function Navigation({
               <Fuel size={23} />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-slate-900">FuelPay</h1>
+              <h1 className="text-xl font-bold text-slate-900">FuelNet</h1>
               <p className="text-xs font-semibold text-slate-500">Sudan</p>
             </div>
           </div>
@@ -73,7 +88,6 @@ export default function Navigation({
                 key={item.name}
                 onClick={() => {
                   handleNavigation(item.name);
-                  // navigate(item.path);
                 }}
                 className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition ${
                   active
@@ -98,7 +112,11 @@ export default function Navigation({
             <CircleHelp size={19} />
             Help & Support
           </button>
-          <button className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-red-500 hover:bg-red-50">
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-red-500 hover:bg-red-50"
+          >
             <LogOut size={19} />
             Log out
           </button>

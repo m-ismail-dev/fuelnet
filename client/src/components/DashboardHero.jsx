@@ -1,22 +1,31 @@
 import { ArrowDownLeft, ArrowUpRight, Fuel, Plus, Wallet } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
+import { getWallet } from "../api/api";
+import { useUser } from "../context/userContext";
 
 export default function DashboardHero({ handleNavigation }) {
   const navigate = useNavigate();
+  const { user } = useUser();
+  const [wallet, setWallet] = useState({ balance: "0.00", allocations: [] });
+
+  useEffect(() => {
+    getWallet()
+      .then((data) => setWallet(data))
+      .catch(() => setWallet({ balance: "0.00", allocations: [] }));
+  }, []);
+
+  const totalSpend = wallet.allocations.reduce((sum, item) => sum + Number(item.balance || 0), 0);
+
   return (
     <>
-      {/* Welcome */}
       <section>
         <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-          Good morning, Ahmed 👋
+          Good morning, {user?.name || "there"} 👋
         </h2>
-        {/* <p className="mt-1 text-sm text-slate-500">
-          Here's what's happening with your wallet today.
-        </p> */}
       </section>
-      {/* Balance and stats */}
+
       <section className="grid gap-5 lg:grid-cols-3">
-        {/* Wallet card */}
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 to-emerald-950 p-6 text-white shadow-lg shadow-emerald-900/10 lg:col-span-2">
           <div className="absolute -right-12 -top-16 h-64 w-64 rounded-full border-[35px] border-white/5" />
           <div className="absolute -bottom-28 right-32 h-64 w-64 rounded-full border-[35px] border-white/5" />
@@ -34,13 +43,13 @@ export default function DashboardHero({ handleNavigation }) {
 
             <div className="my-7">
               <h3 className="text-3xl font-bold tracking-tight sm:text-4xl">
-                125,000
+                {Number(wallet.balance || 0).toLocaleString("en-US")}
                 <span className="ml-2 text-lg font-medium text-emerald-200">
                   SDG
                 </span>
               </h3>
               <p className="mt-2 text-xs text-emerald-200">
-                Wallet ID: FP-204819
+                Wallet ID: {user?.id || "active"}
               </p>
             </div>
 
@@ -68,28 +77,28 @@ export default function DashboardHero({ handleNavigation }) {
             </div>
           </div>
         </div>
-        {/* Stats */}
+
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-1">
           <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
             <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
               <ArrowDownLeft size={21} />
             </div>
-            <p className="text-xs text-slate-400">Total deposits</p>
+            <p className="text-xs text-slate-400">Current wallet</p>
             <h3 className="mt-1 text-xl font-bold text-slate-900">
-              80,000 <span className="text-xs font-medium">SDG</span>
+              {Number(wallet.balance || 0).toLocaleString("en-US")} <span className="text-xs font-medium">SDG</span>
             </h3>
-            <p className="mt-1 text-xs text-emerald-600">Money received</p>
+            <p className="mt-1 text-xs text-emerald-600">Available now</p>
           </div>
 
           <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
             <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-orange-500">
               <ArrowUpRight size={21} />
             </div>
-            <p className="text-xs text-slate-400">Total spent</p>
+            <p className="text-xs text-slate-400">Station allocations</p>
             <h3 className="mt-1 text-xl font-bold text-slate-900">
-              27,000 <span className="text-xs font-medium">SDG</span>
+              {totalSpend.toLocaleString("en-US")} <span className="text-xs font-medium">SDG</span>
             </h3>
-            <p className="mt-1 text-xs text-slate-400">Fuel purchases</p>
+            <p className="mt-1 text-xs text-slate-400">Reserved at stations</p>
           </div>
         </div>
       </section>

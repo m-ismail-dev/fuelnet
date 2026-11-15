@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="FuelNet icon">
+  <defs>
+    <linearGradient id="bg" x1="0%" x2="100%" y1="0%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="fuel" x1="0%" x2="100%" y1="0%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#22c55e"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <path d="M58 22c0-6 5-11 11-11h8c6 0 11 5 11 11v14h8c10 0 18 8 18 18v30c0 18-14 32-32 32H50c-18 0-32-14-32-32V54c0-10 8-18 18-18h8V22zm12 14h16v-4H70v4zm-8 18v22h48V54H62zm20 28h8v10h-8V82z" fill="url(#fuel)"/>
+  <path d="M66 42h24l-8 20h14l-24 54 8-38H54l12-36z" fill="#ecfdf5" opacity="0.9"/>
+</svg>

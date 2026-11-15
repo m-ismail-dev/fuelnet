@@ -4,34 +4,37 @@ import {
   CheckCircle2,
   ChevronDown,
   Droplets,
-  Fuel,
-  MapPin,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import { getStations, payAtStation } from "../api/api";
 
 export default function BuyFuelForm() {
-  const [stationName, setStationName] = useState("");
-  const [city, setCity] = useState("");
-  const [fuelType, setFuelType] = useState("Petrol");
+  const [stations, setStations] = useState([]);
+  const [stationId, setStationId] = useState("");
   const [amount, setAmount] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
-  function handleSubmit(e) {
+  useEffect(() => {
+    getStations()
+      .then((data) => setStations(data ?? []))
+      .catch((error) => toast.error(error.message));
+  }, []);
+
+  async function handleSubmit(e) {
     e.preventDefault();
 
-    // const purchase = {
-    //   stationName,
-    //   city,
-    //   fuelType,
-    //   amount: Number(amount),
-    // };
-
-    // setSubmitted(true);
+    try {
+      const response = await payAtStation(Number(stationId), String(amount).trim());
+      setSubmitted(true);
+      toast.success(`Payment successful: ${response?.status || "SUCCEEDED"}`);
+    } catch (error) {
+      toast.error(error.message);
+    }
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 p-5 sm:p-8">
-      {/* Station name */}
       <div>
         <label className="mb-2 block text-sm capitalize font-semibold text-slate-700">
           Fuel station name
@@ -44,17 +47,19 @@ export default function BuyFuelForm() {
           />
 
           <select
-            value={stationName}
-            onChange={(e) => setStationName(e.target.value)}
+            value={stationId}
+            onChange={(e) => setStationId(e.target.value)}
             required
             className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-10 text-sm text-slate-700 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10"
           >
             <option value="" disabled>
               Select a fuel station
             </option>
-            <option value="Nile Petroleum">Nile Petroleum</option>
-            <option value="Petro Energy">Petro Energy</option>
-            <option value="Sudapet">Oilibya</option>
+            {stations.map((station) => (
+              <option key={station.id} value={station.id}>
+                {station.name}
+              </option>
+            ))}
           </select>
 
           <ChevronDown
@@ -64,74 +69,9 @@ export default function BuyFuelForm() {
         </div>
       </div>
 
-      {/* City */}
-      <div>
-        <label className="mb-2 block text-sm font-semibold text-slate-700">
-          City
-        </label>
-
-        <div className="relative">
-          <MapPin
-            size={19}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-          />
-
-          <select
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
-            required
-            className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-10 text-sm text-slate-700 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10"
-          >
-            <option value="" disabled>
-              Select your city
-            </option>
-            <option value="Khartoum">Khartoum</option>
-            <option value="Omdurman">Omdurman</option>
-            <option value="Bahri">Bahri</option>
-            <option value="Port Sudan">Port Sudan</option>
-            <option value="Wad Madani">Wad Madani</option>
-            <option value="Kassala">Kassala</option>
-            <option value="El Obeid">El Obeid</option>
-            <option value="Nyala">Nyala</option>
-          </select>
-
-          <ChevronDown
-            size={18}
-            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
-          />
-        </div>
-      </div>
-
-      {/* Fuel type */}
       <div>
         <label className="mb-2 block text-sm capitalize font-semibold text-slate-700">
-          Fuel type
-        </label>
-
-        <div className="grid grid-cols-2 gap-4">
-          {["Petrol", "Diesel"].map((type) => (
-            <button
-              key={type}
-              type="button"
-              onClick={() => setFuelType(type)}
-              className={`flex items-center justify-center gap-2 rounded-xl border p-4 text-sm font-semibold transition ${
-                fuelType === type
-                  ? "border-emerald-500 bg-emerald-50 text-emerald-700 ring-1 ring-emerald-500"
-                  : "border-slate-200 text-slate-500 hover:border-emerald-300"
-              }`}
-            >
-              <Fuel size={19} />
-              {type}
-              {fuelType === type && <CheckCircle2 size={17} />}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Fuel quantity */}
-      <div>
-        <label className="mb-2 block text-sm capitalize font-semibold text-slate-700">
-          Amount of fuel
+          Amount
         </label>
 
         <div className="relative">
@@ -142,12 +82,12 @@ export default function BuyFuelForm() {
 
           <input
             type="number"
-            placeholder="Enter Fuel Price Ex: 30,000"
+            placeholder="Enter amount in SDG"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            min="0"
-            max="1000000"
-            step="1000"
+            min="0.01"
+            max="10000000"
+            step="0.01"
             required
             className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-16 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10"
           />
@@ -158,26 +98,26 @@ export default function BuyFuelForm() {
         </div>
 
         <p className="mt-2 text-xs text-slate-400">
-          Specify the quantity of fuel you want to purchase.
+          This will pay from the selected station allocation using the API contract.
         </p>
       </div>
 
-      {/* Purchase summary */}
       <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-4">
         <div className="flex items-center justify-between text-sm">
-          <span className="text-slate-500">Selected fuel</span>
-          <span className="font-semibold text-slate-800">{fuelType}</span>
+          <span className="text-slate-500">Selected station</span>
+          <span className="font-semibold text-slate-800">
+            {stations.find((station) => String(station.id) === String(stationId))?.name || "None"}
+          </span>
         </div>
 
         <div className="mt-3 flex items-center justify-between text-sm">
-          <span className="text-slate-500">Quantity</span>
+          <span className="text-slate-500">Amount</span>
           <span className="font-semibold text-slate-800">
             {amount ? `${amount} SDG` : "0 SDG"}
           </span>
         </div>
       </div>
 
-      {/* Submit */}
       <button
         type="submit"
         className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"

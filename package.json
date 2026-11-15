@@ -3,11 +3,13 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "install:all": "npm install && npm install --prefix server && npm install --prefix client",
-    "db:generate": "npm run db:generate --prefix server",
+    "install:all": "npm install --include=dev && npm install --include=dev --prefix server && npm install --include=dev --prefix client",
     "db:seed": "npm run db:seed --prefix server",
-    "dev:server": "npm run dev --prefix server",
-    "dev:front": "npm run dev --prefix frontend",
+    "db:generate": "npm run db:generate --prefix server",
+    "server:dev": "npm run dev --prefix server",
+    "server:start": "npm run start --prefix server",
+    "client:dev": "npm run dev --prefix client",
+    "client:build": "npm run build --prefix client",
     "dev": "concurrently -n server,client --kill-others \"npm run dev --prefix server\" \"npm run dev --prefix client\""
   },
   "devDependencies": {

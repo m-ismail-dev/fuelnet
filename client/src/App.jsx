@@ -1,22 +1,18 @@
-// import "./App.css";
-// import Login from "./pages/Login";
-
 import { useState } from "react";
-import Dashboard from "./pages/Dashboard";
-import Login from "./pages/Login.jsx";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import { Toaster } from "react-hot-toast";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import { UserProvider } from "./context/userContext.jsx";
 import AppLayout from "./pages/AppLayout.jsx";
 import BuyFuel from "./pages/BuyFuel.jsx";
+import Dashboard from "./pages/Dashboard";
+import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
-import WalletRecharge from "./pages/WalletRecharge.jsx";
 import Transactions from "./pages/Transactions.jsx";
-import { Toaster } from "react-hot-toast";
-import { UserProvider } from "./context/userContext.jsx";
-import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import WalletRecharge from "./pages/WalletRecharge.jsx";
 
 function App() {
   const [activeTab, setActiveTab] = useState("Overview");
-
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const handleNavigation = (name) => {
@@ -34,14 +30,14 @@ function App() {
             <Route
               path="/"
               element={
-                // <ProtectedRoute>
-                <AppLayout
-                  setSidebarOpen={setSidebarOpen}
-                  sidebarOpen={sidebarOpen}
-                  activeTab={activeTab}
-                  handleNavigation={handleNavigation}
-                />
-                // </ProtectedRoute>
+                <ProtectedRoute>
+                  <AppLayout
+                    setSidebarOpen={setSidebarOpen}
+                    sidebarOpen={sidebarOpen}
+                    activeTab={activeTab}
+                    handleNavigation={handleNavigation}
+                  />
+                </ProtectedRoute>
               }
             >
               <Route index element={<Navigate replace to="dashboard" />} />
