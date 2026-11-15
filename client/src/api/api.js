@@ -27,11 +27,16 @@ export function toAppError(error = {}) {
 }
 
 async function request(path, options = {}) {
+  const { headers: customHeaders = {}, ...restOptions } = options;
+
   try {
     const response = await fetch(`${BASE_URL}${path}`, {
       credentials: "include",
-      headers: { "Content-Type": "application/json", ...(options.headers || {}) },
-      ...options,
+      ...restOptions,
+      headers: {
+        "Content-Type": "application/json",
+        ...customHeaders,
+      },
     });
 
     const data = await response.json().catch(() => ({}));
