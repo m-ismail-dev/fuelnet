@@ -5,6 +5,7 @@ const BASE_URL = (ENV.VITE_API_URL || DEFAULT_BASE).replace(/\/$/, "") + "/api";
 const ERROR_MESSAGE_MAP = {
   VALIDATION_ERROR: "Please check your details and try again.",
   UNAUTHENTICATED: "Please log in to continue.",
+  INVALID_CREDENTIALS: "Invalid phone or password.",
   NOT_FOUND: "The requested item could not be found.",
   CONFLICT: "This phone number is already registered.",
   INSUFFICIENT_FUNDS: "Your wallet balance is not enough for this action.",
@@ -16,8 +17,8 @@ const ERROR_MESSAGE_MAP = {
 
 export function toAppError(error = {}) {
   const code = String(error.code || "").toUpperCase();
-  const fallbackMessage = ERROR_MESSAGE_MAP[code] || error.message || "Something went wrong";
-  const message = ERROR_MESSAGE_MAP[code] || fallbackMessage;
+  const explicitMessage = typeof error.message === "string" ? error.message.trim() : "";
+  const message = explicitMessage || ERROR_MESSAGE_MAP[code] || "Something went wrong";
 
   const appError = new Error(message);
   appError.code = code || "UNKNOWN_ERROR";

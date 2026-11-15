@@ -10,6 +10,7 @@ const REMEMBER_ME_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 const sha256 = (value) => crypto.createHash('sha256').update(value).digest('hex');
 const revokedKey = (token) => `revoked_refresh:${sha256(token)}`;
 const unauthenticated = (msg = 'Please log in') => new AppError(401, 'UNAUTHENTICATED', msg);
+const invalidCredentials = () => new AppError(401, 'INVALID_CREDENTIALS', 'Invalid phone or password');
 const publicUser = (u) => ({ id: u.id, name: u.name, phone: u.phone, role: u.role });
 
 const signAccess = (sub, role) =>
@@ -66,7 +67,7 @@ export async function login(req, res, next) {
   const user = await prisma.user.findUnique({ where: { phone } });
 
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
-    return next(unauthenticated('Invalid phone or password'));
+    return next(invalidCredentials());
   }
 
   const tokens = {
