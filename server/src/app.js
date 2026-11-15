@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 import { makeLimiter } from './middleware/rateLimit.js';
 import { errorHandler, notFound } from './middleware/error.js';
+import checkOrigin from './middleware/checkOrigin.js';
 import authRouter from './modules/auth/auth.routes.js';
 import walletRouter from './modules/wallet/wallet.routes.js';
 import stationRouter from './modules/stations/stations.routes.js';
@@ -18,10 +19,12 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const clientDistPath = path.resolve(__dirname, '../../client/dist');
 
-export const app = express();
+const app = express();
+const allowedOrigin = process.env.ALLOWED_ORIGIN;
 
 app.use(helmet());
-if (process.env.cLIEnT_URL) app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+if (allowedOrigin) app.use(cors({ origin: allowedOrigin, credentials: true }));
+app.use(checkOrigin);
 app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());
 

@@ -19,7 +19,7 @@ const signAccess = (sub, role) =>
 
 const cookieBase = {
   httpOnly: true,
-  sameSite: 'lax',
+  sameSite: 'strict',
   secure: process.env.NODE_ENV === 'production',
 };
 

@@ -41,7 +41,6 @@ function Login() {
             required
             minLength="8"
             maxLength="15"
-            pattern="^\\+?[0-9]{8,15}$"
             className="border border-gray-200 rounded w-full p-2 mt-1 outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
