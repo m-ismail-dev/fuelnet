@@ -74,6 +74,10 @@ export async function getMe() {
   return request("/auth/me", { method: "GET" });
 }
 
+export async function refreshSession() {
+  return request("/auth/refresh", { method: "POST" });
+}
+
 export async function getStations() {
   return request("/stations", { method: "GET" });
 }

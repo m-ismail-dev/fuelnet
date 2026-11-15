@@ -24,7 +24,7 @@ export default function Navigation({
   const { setUser } = useUser();
 
   const navItems = [
-    { name: "Overview", icon: Home, path: "dashboard" },
+    { name: "Dashboardd", icon: Home, path: "dashboard" },
     { name: "Buy Fuel", icon: Fuel, path: "buy-fuel" },
     { name: "Wallet Recharge", icon: CreditCard, path: "wallet-recharge" },
     { name: "Transactions", icon: Receipt, path: "transaction" },

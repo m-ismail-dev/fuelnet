@@ -13,9 +13,14 @@ const unauthenticated = (msg = 'Please log in') => new AppError(401, 'UNAUTHENTI
 const invalidCredentials = () => new AppError(401, 'INVALID_CREDENTIALS', 'Invalid phone or password');
 const publicUser = (u) => ({ id: u.id, name: u.name, phone: u.phone, role: u.role });
 
-const signAccess = (sub, role) =>
-  jwt.sign({ sub, role }, process.env.JWT_ACCESS_SECRET, {
-    expiresIn: process.env.JWT_ACCESS_EXPIRY || '15m',
+const signAccess = (sub, role, rememberMe = false) =>
+  jwt.sign({ sub, role, remember: !!rememberMe }, process.env.JWT_ACCESS_SECRET, {
+    expiresIn: rememberMe ? (process.env.JWT_ACCESS_EXPIRY_REMEMBER || process.env.JWT_ACCESS_EXPIRY || '15m') : (process.env.JWT_ACCESS_EXPIRY || '15m'),
+  });
+
+const signRefresh = (sub, role, rememberMe = false) =>
+  jwt.sign({ sub, role, remember: !!rememberMe }, process.env.JWT_REFRESH_SECRET, {
+    expiresIn: rememberMe ? (process.env.JWT_REFRESH_EXPIRY_REMEMBER || process.env.JWT_REFRESH_EXPIRY || '7d') : (process.env.JWT_REFRESH_EXPIRY || '7d'),
   });
 
 const cookieBase = {
@@ -24,8 +29,12 @@ const cookieBase = {
   secure: process.env.NODE_ENV === 'production',
 };
 
-export function setAuthCookies(res, { access, refresh, refreshMaxAgeMs }) {
-  res.cookie('access_token', access, { ...cookieBase, path: '/' });
+export function setAuthCookies(res, { access, refresh, accessMaxAgeMs, refreshMaxAgeMs }) {
+  res.cookie('access_token', access, {
+    ...cookieBase,
+    path: '/',
+    ...(accessMaxAgeMs && { maxAge: accessMaxAgeMs }),
+  });
 
   if (refresh) {
     res.cookie('refresh_token', refresh, {
@@ -71,14 +80,9 @@ export async function login(req, res, next) {
   }
 
   const tokens = {
-    access: signAccess(user.id, user.role),
-    refresh: jwt.sign(
-      { sub: user.id, role: user.role },
-      process.env.JWT_REFRESH_SECRET,
-      {
-        expiresIn: rememberMe ? process.env.JWT_REFRESH_EXPIRY_REMEMBER : process.env.JWT_REFRESH_EXPIRY,
-      },
-    ),
+    access: signAccess(user.id, user.role, rememberMe),
+    refresh: signRefresh(user.id, user.role, rememberMe),
+    accessMaxAgeMs: rememberMe ? REMEMBER_ME_MAX_AGE_MS : undefined,
     refreshMaxAgeMs: rememberMe ? REMEMBER_ME_MAX_AGE_MS : undefined,
   };
 
@@ -106,14 +110,16 @@ export async function refresh(req, res, next) {
     return next(unauthenticated('Session expired'));
   }
 
-  const nextRefresh = jwt.sign(
-    { sub: payload.sub, role: payload.role },
-    process.env.JWT_REFRESH_SECRET,
-    { expiresIn: process.env.JWT_REFRESH_EXPIRY },
-  );
+  const rememberMe = Boolean(payload.remember);
+  const nextRefresh = signRefresh(payload.sub, payload.role, rememberMe);
+  const accessToken = signAccess(payload.sub, payload.role, rememberMe);
 
-  const accessToken = signAccess(payload.sub, payload.role);
-  setAuthCookies(res, { access: accessToken, refresh: nextRefresh });
+  setAuthCookies(res, {
+    access: accessToken,
+    refresh: nextRefresh,
+    accessMaxAgeMs: rememberMe ? REMEMBER_ME_MAX_AGE_MS : undefined,
+    refreshMaxAgeMs: rememberMe ? REMEMBER_ME_MAX_AGE_MS : undefined,
+  });
 
   return res.sendStatus(204);
 }

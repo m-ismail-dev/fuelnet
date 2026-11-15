@@ -12,7 +12,7 @@ import Transactions from "./pages/Transactions.jsx";
 import WalletRecharge from "./pages/WalletRecharge.jsx";
 
 function App() {
-  const [activeTab, setActiveTab] = useState("Overview");
+  const [activeTab, setActiveTab] = useState("Dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const handleNavigation = (name) => {

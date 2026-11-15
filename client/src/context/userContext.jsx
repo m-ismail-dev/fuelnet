@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { getMe } from "../api/api";
+import { getMe, refreshSession } from "../api/api";
 
 const UserContext = createContext();
 
@@ -10,16 +10,30 @@ function UserProvider({ children }) {
   useEffect(() => {
     let ignore = false;
 
-    getMe()
-      .then((data) => {
+    async function restoreSession() {
+      try {
+        const data = await getMe();
         if (!ignore) setUser(data?.user ?? null);
-      })
-      .catch(() => {
+        return;
+      } catch (error) {
+        if (error?.code !== "UNAUTHENTICATED") {
+          if (!ignore) setUser(null);
+          return;
+        }
+      }
+
+      try {
+        await refreshSession();
+        const data = await getMe();
+        if (!ignore) setUser(data?.user ?? null);
+      } catch {
         if (!ignore) setUser(null);
-      })
-      .finally(() => {
-        if (!ignore) setIsLoading(false);
-      });
+      }
+    }
+
+    restoreSession().finally(() => {
+      if (!ignore) setIsLoading(false);
+    });
 
     return () => {
       ignore = true;
