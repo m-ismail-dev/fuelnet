@@ -27,7 +27,6 @@ export default function Header({ setSidebarOpen, activeTab }) {
           aria-label="Notifications"
         >
           <Bell size={20} />
-          <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white" />
         </button>
 
         <div className="flex items-center gap-3">

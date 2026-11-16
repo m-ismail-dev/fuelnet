@@ -22,6 +22,7 @@ const clientDistPath = path.resolve(__dirname, '../../client/dist');
 const app = express();
 const allowedOrigin = process.env.ALLOWED_ORIGIN;
 
+app.set('trust proxy', 1);
 app.use(helmet());
 if (allowedOrigin) app.use(cors({ origin: allowedOrigin, credentials: true }));
 app.use(checkOrigin);

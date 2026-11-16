@@ -62,6 +62,13 @@ export async function register(req, res, next) {
       data: { name, phone, passwordHash: await bcrypt.hash(password, 10), wallet: { create: {} } },
     });
 
+    const tokens = {
+      access: signAccess(user.id, user.role),
+      refresh: signRefresh(user.id, user.role),
+    };
+
+    setAuthCookies(res, tokens);
+
     return res.status(201).json({ user: publicUser(user) });
   } catch (err) {
     if (err.code === 'P2002') {
