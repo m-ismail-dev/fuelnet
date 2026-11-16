@@ -21,7 +21,7 @@ export default function DashboardHero({ handleNavigation }) {
     <>
       <section>
         <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-          Good morning, {user?.name || "there"} 👋
+          Welcome, {user.name}
         </h2>
       </section>
 
