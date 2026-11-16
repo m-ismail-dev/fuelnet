@@ -8,11 +8,14 @@ function Login() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
+  const [loading, setLoading] = useState(false);
   const { setUser } = useUser();
   const navigate = useNavigate();
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (loading) return;
+    setLoading(true);
 
     try {
       const data = await login(phone.trim(), password, rememberMe);
@@ -20,6 +23,8 @@ function Login() {
       navigate("/dashboard");
     } catch (error) {
       toast.error(error.message);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -82,9 +87,10 @@ function Login() {
 
         <button
           type="submit"
-          className="bg-emerald-500 hover:bg-emerald-600 transition-all text-white w-full py-2 rounded-md mt-4 cursor-pointer"
+          disabled={loading}
+          className="bg-emerald-500 hover:bg-emerald-600 transition-all text-white w-full py-2 rounded-md mt-4 disabled:opacity-70 disabled:cursor-not-allowed"
         >
-          Login
+          {loading ? "Logging in..." : "Login"}
         </button>
       </form>
     </main>

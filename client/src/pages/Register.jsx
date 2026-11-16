@@ -9,15 +9,18 @@ export default function Register() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
+  const [loading, setLoading] = useState(false);
   const { setUser } = useUser();
   const navigate = useNavigate();
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (loading) return;
 
     if (password !== passwordConfirm) {
       return toast.error("Passwords do not match");
     }
+    setLoading(true);
 
     try {
       const data = await register(name.trim(), phone.trim(), password);
@@ -25,6 +28,8 @@ export default function Register() {
       navigate("/dashboard");
     } catch (error) {
       toast.error(error.message);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -102,9 +107,10 @@ export default function Register() {
 
         <button
           type="submit"
-          className="bg-emerald-500 hover:bg-emerald-600 transition-all text-white w-full py-2 rounded-md mt-4 cursor-pointer"
+          disabled={loading}
+          className="bg-emerald-500 hover:bg-emerald-600 transition-all text-white w-full py-2 rounded-md mt-4 disabled:opacity-70 disabled:cursor-not-allowed"
         >
-          Register
+          {loading ? "Registering..." : "Register"}
         </button>
       </form>
     </main>
