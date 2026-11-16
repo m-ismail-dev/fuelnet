@@ -46,7 +46,10 @@ export default function Stations() {
       if (action === "release") response = await releaseFromStation(current.id, amount);
       if (action === "pay") response = await payAtStation(current.id, amount);
       if (action === "move") response = await moveBetweenStations(current.id, Number(toId), amount);
-      toast.success(`${action} successful`);
+
+      if (response.status === 'SUCCEEDED') toast.success(`"${action}" succeeded`);
+      else toast.error(`${action} faild`)
+
       if (action == "pay" && response?.id) navigate(`/receipts/${response.id}`);
       setAmount("");
       setToId("");

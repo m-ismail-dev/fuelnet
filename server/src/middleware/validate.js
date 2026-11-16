@@ -20,7 +20,7 @@ export const validate = (schema) => (req, res, next) => {
   const result = schema.safeParse(payload);
   if (!result.success) {
     const message = result.error.issues
-      .map((i) => `${i.path.join('.') || 'value'}: ${i.message}`)
+      .map((i) => `${i.path.slice(1).join('.') || 'value'} ${i.message}`)
       .join('; ');
     return next(new AppError(400, 'VALIDATION_ERROR', message));
   }

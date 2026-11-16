@@ -8,8 +8,10 @@ import {
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { getStations, payAtStation } from "../api/api";
+import { useNavigate } from "react-router";
 
 export default function BuyFuelForm() {
+  const navigate = useNavigate();
   const [stations, setStations] = useState([]);
   const [stationId, setStationId] = useState("");
   const [amount, setAmount] = useState("");
@@ -31,7 +33,9 @@ export default function BuyFuelForm() {
     try {
       const response = await payAtStation(Number(stationId), String(amount).trim());
       setSubmitted(true);
-      toast.success(`Payment successful: ${response?.status || "SUCCEEDED"}`);
+      if (response.status === 'SUCCEEDED') toast.success('"pay" succeeded');
+      else toast.error('Payment faild')
+      navigate(`/receipts/${response.id}`);
     } catch (error) {
       toast.error(error.message);
     } finally {
