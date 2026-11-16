@@ -24,10 +24,12 @@ export default function Navigation({
   const { setUser } = useUser();
 
   const navItems = [
-    { name: "Dashboardd", icon: Home, path: "dashboard" },
+    { name: "Dashboard", icon: Home, path: "dashboard" },
     { name: "Buy Fuel", icon: Fuel, path: "buy-fuel" },
     { name: "Wallet Recharge", icon: CreditCard, path: "wallet-recharge" },
-    { name: "Transactions", icon: Receipt, path: "transaction" },
+    { name: "Stations", icon: Fuel, path: "stations" },
+    { name: "Send Money", icon: Receipt, path: "send" },
+    { name: "Transactions", icon: Receipt, path: "transactions" },
   ];
 
   async function handleLogout() {

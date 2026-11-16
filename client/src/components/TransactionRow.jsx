@@ -1,8 +1,5 @@
 import { ArrowDownLeft, Fuel } from "lucide-react";
 
-const formatMoney = (amount) =>
-  `${Math.abs(amount).toLocaleString("en-US")} SDG`;
-
 // export default function TransactionRow({ transaction }) {
 //   return (
 //     <div className="flex items-center justify-between gap-3 px-5 py-4 transition hover:bg-slate-50 sm:px-6">
@@ -49,11 +46,15 @@ const formatMoney = (amount) =>
 //   );
 // }
 
-export default function TransactionRow({ transaction }) {
+export default function TransactionRow({ transaction, onClick }) {
   const isRecharge = transaction.type === "recharge";
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border border-slate-100 bg-white p-4 transition hover:border-emerald-200 sm:flex-row sm:items-center sm:justify-between">
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex w-full flex-col gap-4 rounded-xl border border-slate-100 bg-white p-4 text-left transition hover:border-emerald-200 sm:flex-row sm:items-center sm:justify-between"
+    >
       {/* Transaction details */}
       <div className="flex items-center gap-3">
         <div
@@ -106,6 +107,6 @@ export default function TransactionRow({ transaction }) {
           {transaction.status}
         </span>
       </div>
-    </div>
+    </button>
   );
 }

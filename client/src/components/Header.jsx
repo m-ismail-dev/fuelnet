@@ -1,6 +1,10 @@
 import { Bell, Menu } from "lucide-react";
+import { useUser } from "../context/userContext";
 
 export default function Header({ setSidebarOpen, activeTab }) {
+  const { user } = useUser();
+  const displayName = user?.name || "User";
+
   return (
     <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-100 bg-white/90 px-5 backdrop-blur-md sm:px-8">
       <div className="flex items-center gap-3">
@@ -14,9 +18,6 @@ export default function Header({ setSidebarOpen, activeTab }) {
 
         <div>
           <h2 className="text-lg font-bold text-slate-900">{activeTab}</h2>
-          <p className="hidden text-xs font-semibold text-slate-600 sm:block">
-            Welcome back, Ahmed
-          </p>
         </div>
       </div>
 
@@ -31,13 +32,10 @@ export default function Header({ setSidebarOpen, activeTab }) {
 
         <div className="flex items-center gap-3">
           <div className="hidden text-right sm:block">
-            <p className="text-sm font-semibold text-slate-800">
-              Ahmed Mohamed
-            </p>
-            {/* <p className="text-xs text-slate-500">Personal account</p> */}
+            <p className="text-sm font-semibold text-slate-800">{displayName}</p>
           </div>
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 font-bold text-emerald-700">
-            AM
+            {displayName[0]}
           </div>
         </div>
       </div>

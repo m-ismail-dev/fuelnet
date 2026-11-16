@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 import { getTransactions } from "../api/api";
 import TransactionRow from "./TransactionRow";
 
@@ -19,6 +20,7 @@ const normalizeTransaction = (tx) => {
 };
 
 export default function DashboardRecentTransaction({ handleNavigation }) {
+  const navigate = useNavigate();
   const [filter, setFilter] = useState("All");
   const [transactions, setTransactions] = useState([]);
 
@@ -48,7 +50,10 @@ export default function DashboardRecentTransaction({ handleNavigation }) {
         </div>
 
         <button
-          onClick={() => handleNavigation("Transactions")}
+          onClick={() => {
+            handleNavigation("Transactions");
+            navigate("/transactions");
+          }}
           className="text-sm font-semibold text-emerald-700 hover:text-emerald-800"
         >
           View all →
@@ -78,7 +83,11 @@ export default function DashboardRecentTransaction({ handleNavigation }) {
           </p>
         ) : (
           filteredTransactions.slice(0, 3).map((transaction) => (
-            <TransactionRow transaction={transaction} key={transaction.id} />
+            <TransactionRow
+              transaction={transaction}
+              key={transaction.id}
+              onClick={() => navigate(`/receipts/${transaction.id}`)}
+            />
           ))
         )}
       </div>

@@ -14,6 +14,7 @@ export default function BuyFuelForm() {
   const [stationId, setStationId] = useState("");
   const [amount, setAmount] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     getStations()
@@ -23,6 +24,9 @@ export default function BuyFuelForm() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (loading) return;
+
+    setLoading(true);
 
     try {
       const response = await payAtStation(Number(stationId), String(amount).trim());
@@ -30,6 +34,8 @@ export default function BuyFuelForm() {
       toast.success(`Payment successful: ${response?.status || "SUCCEEDED"}`);
     } catch (error) {
       toast.error(error.message);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -120,10 +126,11 @@ export default function BuyFuelForm() {
 
       <button
         type="submit"
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+        disabled={loading || !stationId || !amount}
+        className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
       >
-        Continue to purchase
-        <ArrowRight size={18} />
+        {loading ? "Processing..." : "Continue to purchase"}
+        {!loading && <ArrowRight size={18} />}
       </button>
 
       {submitted && (

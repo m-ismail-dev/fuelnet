@@ -5,6 +5,7 @@ import {
   ArrowUpFromLine,
   ReceiptText,
 } from "lucide-react";
+import { useNavigate } from "react-router";
 import { getTransactions } from "../api/api";
 import TransactionCard from "../components/TransactionCard";
 import TransactionRow from "../components/TransactionRow";
@@ -28,13 +29,50 @@ const normalizeTransaction = (tx) => {
 };
 
 function Transactions() {
+  const navigate = useNavigate();
   const [activeFilter, setActiveFilter] = useState("all");
   const [transactions, setTransactions] = useState([]);
+  const [nextCursor, setNextCursor] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  const loadTransactions = async (cursor = null, append = false) => {
+    setLoading(true);
+    try {
+      const data = await getTransactions(cursor, 10);
+      const nextItems = (data?.items || []).map(normalizeTransaction);
+      setTransactions((current) => (append ? [...current, ...nextItems] : nextItems));
+      setNextCursor(data?.nextCursor ?? null);
+    } catch {
+      setTransactions([]);
+      setNextCursor(null);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    getTransactions()
-      .then((data) => setTransactions((data?.items || []).map(normalizeTransaction)))
-      .catch(() => setTransactions([]));
+    let active = true;
+
+    (async () => {
+      setLoading(true);
+      try {
+        const data = await getTransactions(null, 10);
+        if (!active) return;
+        setTransactions((data?.items || []).map(normalizeTransaction));
+        setNextCursor(data?.nextCursor ?? null);
+      } catch {
+        if (active) {
+          setTransactions([]);
+          setNextCursor(null);
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const filteredTransactions = useMemo(
@@ -121,13 +159,30 @@ function Transactions() {
 
           {filteredTransactions.length > 0 ? (
             filteredTransactions.map((transaction) => (
-              <TransactionRow key={transaction.id} transaction={transaction} />
+              <TransactionRow
+                key={transaction.id}
+                transaction={transaction}
+                onClick={() => navigate(`/receipts/${transaction.id}`)}
+              />
             ))
           ) : (
             <div className="rounded-xl border border-dashed border-slate-200 py-12 text-center">
               <ReceiptText size={32} className="mx-auto text-slate-300" />
               <p className="mt-3 text-sm font-semibold text-slate-600">No transactions found</p>
               <p className="mt-1 text-xs text-slate-400">Try changing your search or filter.</p>
+            </div>
+          )}
+
+          {nextCursor && (
+            <div className="pt-2 text-center">
+              <button
+                type="button"
+                onClick={() => loadTransactions(nextCursor, true)}
+                disabled={loading}
+                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {loading ? "Loading..." : "Load more"}
+              </button>
             </div>
           )}
         </div>

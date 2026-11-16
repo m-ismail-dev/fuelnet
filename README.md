@@ -101,7 +101,7 @@ Codes: `VALIDATION_ERROR` 400, `UNAUTHENTICATED` 401, `NOT_FOUND` 404, `CONFLICT
 | `/stations` | Station list with my balance at each | `GET /stations` |
 | `/stations/:id` | Station page: allocate, release, move, pay | wallet + pay endpoints |
 | `/send` | Send money to another user by phone | `POST /wallet/send` |
-| `/history` | Transaction list with status badges, load more via `nextCursor` | `GET /transactions` |
+| `/transactions` | Transaction list with status badges, load more via `nextCursor` | `GET /transactions` |
 | `/receipts/:id` | Confirmation screen: success check, operation number, amount, time | `GET /transactions/:id` |
 
 ---

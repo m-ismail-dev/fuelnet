@@ -24,7 +24,15 @@ const quickActions = [
     icon: MapPin,
     color: "bg-orange-50 text-orange-600",
     action: "Find Stations",
-    href: "#",
+    href: "/stations",
+  },
+  {
+    title: "Send money",
+    description: "Transfer to another user",
+    icon: Plus,
+    color: "bg-purple-50 text-purple-600",
+    action: "Send Money",
+    href: "/send",
   },
   {
     title: "Transactions",
@@ -32,7 +40,7 @@ const quickActions = [
     icon: Receipt,
     color: "bg-purple-50 text-purple-600",
     action: "Transactions",
-    href: "/transaction",
+    href: "/transactions",
   },
 ];
 

@@ -12,11 +12,15 @@ import { topupWallet } from "../api/api";
 export default function WalletRechargeForm({ onRecharge }) {
   const [amount, setAmount] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const rechargeAmount = Number(amount) || 0;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
+
+    setLoading(true);
 
     try {
       const response = await topupWallet(String(amount).trim());
@@ -25,6 +29,8 @@ export default function WalletRechargeForm({ onRecharge }) {
       toast.success(`Recharge successful: ${response?.type || "TOPUP"}`);
     } catch (error) {
       toast.error(error.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -106,11 +112,11 @@ export default function WalletRechargeForm({ onRecharge }) {
 
       <button
         type="submit"
-        disabled={rechargeAmount < 1}
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+        disabled={loading || rechargeAmount < 1}
+        className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
       >
-        Continue to recharge
-        <ArrowRight size={18} />
+        {loading ? "Processing..." : "Continue to recharge"}
+        {!loading && <ArrowRight size={18} />}
       </button>
 
       {submitted && (

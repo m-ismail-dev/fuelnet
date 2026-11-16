@@ -9,6 +9,9 @@ import Dashboard from "./pages/Dashboard";
 import Home from "./pages/Home.jsx";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
+import Receipt from "./pages/Receipt.jsx";
+import Send from "./pages/Send.jsx";
+import Stations from "./pages/Stations.jsx";
 import Transactions from "./pages/Transactions.jsx";
 import WalletRecharge from "./pages/WalletRecharge.jsx";
 
@@ -44,7 +47,12 @@ function App() {
               <Route path="dashboard" element={<Dashboard handleNavigation={handleNavigation} />} />
               <Route path="buy-fuel" element={<BuyFuel />} />
               <Route path="wallet-recharge" element={<WalletRecharge />} />
+              <Route path="stations" element={<Stations />} />
+              <Route path="stations/:stationId" element={<Stations />} />
+              <Route path="send" element={<Send />} />
+              <Route path="transactions" element={<Transactions />} />
               <Route path="transaction" element={<Transactions />} />
+              <Route path="receipts/:id" element={<Receipt />} />
             </Route>
           </Routes>
         </BrowserRouter>
