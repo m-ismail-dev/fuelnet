@@ -67,7 +67,7 @@ export default function BuyFuelForm() {
             </option>
             {stations.map((station) => (
               <option key={station.id} value={station.id}>
-                {station.name}
+                {station.name} — {station.balance}
               </option>
             ))}
           </select>
