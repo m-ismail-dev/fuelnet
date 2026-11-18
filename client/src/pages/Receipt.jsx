@@ -73,6 +73,18 @@ export default function Receipt() {
             <span>Status</span>
             <span className={`font-semibold ${isSuccess ? 'text-emerald-700' : 'text-red-700'}`}>{receipt.status}</span>
           </div>
+          {receipt.type === 'USER_TRANSFER' && (
+            <>
+              <div className="flex justify-between border-b border-slate-100 pb-3">
+                <span>Direction</span>
+                <span className="font-semibold text-slate-900">{receipt.direction}</span>
+              </div>
+              <div className="flex justify-between border-b border-slate-100 pb-3">
+                <span>Counterparty</span>
+                <span className="font-semibold text-slate-900">{receipt.counterparty}</span>
+              </div>
+            </>
+          )}
           <div className="flex justify-between">
             <span>Operation number</span>
             <span className={receipt.id}>{receipt.id}</span>
